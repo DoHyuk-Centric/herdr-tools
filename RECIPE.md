@@ -7,16 +7,16 @@ The Agents list in the left sidebar, limited to the space you're in, with a swit
 ## What you see
 
 - **Header** (41px tall, 16px side padding): "Agents" on the left in 11.5px medium `dim`. On the right, a two-segment switch and then the shipped sort icon (clock or layers, 14px).
-  - The switch is a 20px-tall pill on `raised` with 2px padding and radius 6. Its segments are `This space N` and `All N`, 11px text, each 16px tall with 6px side padding and radius 4. The active segment sits on `selected` with `foreground` text; the other is `dim` and turns `foreground` on hover. N is the agent count in `dim`.
+  - The switch is a 20px-tall pill on `raised` with 2px padding and radius 6. Its two segments are icon + count: `folder.svg` (this space) and `files.svg` (all spaces), 12px icons, 11px count in `dim`, each 16px tall with 5px side padding and radius 4. The active segment sits on `selected` with a `foreground` icon; the other is `dim` and turns `foreground` on hover. Tooltips: "This space (Alt+A)", "All spaces (Alt+A)".
 - **List**: exactly the shipped list (Priority sections Needs you / Done / Working / Idle, or Grouped by space headers; pinned group first; sub-agent trees; fold chevrons), filtered by the scope.
-- **Rows**: the task name first in `foreground` (`muted` when idle and not focused). It truncates and keeps the width. In `All` scope with Priority sort or a pinned row, `· space` trails in `dim`, at most 90px wide. In `This space` scope no space name is shown.
-- **Other spaces bar** (only on `This space` and only when some other space has a blocked or done agent): 30px tall, 8px margin, radius 8, 1px `border`, 11.5px `dim` text: "Other spaces", then `! N need you` in `blocked` and/or `● N done` in `done`, a spacer, and a chevron-right (11px).
-- Empty `This space` with agents elsewhere: "No agents in this space." in 12px `dim`.
+- **Rows**: the task name first in `foreground` (`muted` when idle and not focused). It truncates and keeps the width. In all-spaces scope with Priority sort or a pinned row, `· space` trails in `dim`, at most 90px wide. In this-space scope no space name is shown.
+- **Other spaces bar** (only in this-space scope and only when some other space has a blocked or done agent): 30px tall, 8px margin, radius 8, 1px `border`, 11.5px `dim` text: "Other spaces", then `! N need you` in `blocked` and/or `● N done` in `done`, a spacer, and a chevron-right (11px).
+- Empty this-space scope with agents elsewhere: "No agents in this space." in 12px `dim`.
 
 ## How it behaves
 
-- `This space` (default) keeps only agents whose `space` equals `focused().space`; switching spaces in the Spaces list changes the list at once. `All` shows every agent.
-- Clicking a segment sets the scope. Clicking the Other spaces bar sets `All`. Alt+A, or the palette entry "Agents: this space / all spaces", toggles.
+- This-space scope (default) keeps only agents whose `space` equals `focused().space`; switching spaces in the Spaces list changes the list at once. All-spaces scope shows every agent.
+- Clicking a segment sets the scope. Clicking the Other spaces bar sets all spaces. Alt+A, or the palette entry "Agents: this space / all spaces", toggles.
 - Status marks are the shipped ones: working spinner, blocked "Needs you" badge (or "!" where a header already says it), done filled dot, idle ring.
 - Navigation order (`setAgentOrder`) follows what's shown.
 
@@ -26,7 +26,7 @@ The Agents list in the left sidebar, limited to the space you're in, with a swit
 - Scope lives in shared state `agents-scope.scope` (`"space"` | `"all"`).
 - Filtering happens after state tracking and sub-agent nesting, which still use the full `agents()` list, so times and trees stay right.
 - `nextCommand()` loop in `init` handles `toggle-scope` from `keys.json` (`"alt-a": "agents-scope.toggle-scope"`) and the `mod.json` palette entry.
-- Icons come from `mods/workspace-chrome/` (`chevron-right.svg`, `spinner.svg`, sort icons).
+- Icons come from `mods/workspace-chrome/` (`folder.svg`, `files.svg`, `chevron-right.svg`, `spinner.svg`, sort icons).
 
 ## Watch out
 
@@ -38,7 +38,7 @@ The Agents list in the left sidebar, limited to the space you're in, with a swit
 ## Done when
 
 - `herdr-app check mods/agents-scope` passes.
-- With agents in two spaces, `This space` shows only the selected space's agents, and selecting another space swaps the list.
+- With agents in two spaces, this-space scope shows only the selected space's agents, and selecting another space swaps the list.
 - The switch counts match the list lengths for each scope.
-- An agent finishing in another space makes the Other spaces bar appear; clicking it shows `All`.
+- An agent finishing in another space makes the Other spaces bar appear; clicking it switches to all spaces.
 - Alt+A toggles the scope.

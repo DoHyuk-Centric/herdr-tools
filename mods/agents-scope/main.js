@@ -1,6 +1,6 @@
 // agents-scope: a modified copy of the Herdr app's shipped `agents` mod (Apache-2.0).
-// Changes: a "This space | All" header switch with counts, a bar for news from other spaces,
-// an Alt+A / palette toggle, and rows that put the task name first.
+// Changes: a this-space / all-spaces icon switch with counts in the header, a bar for news from
+// other spaces, an Alt+A / palette toggle, and rows that put the task name first.
 // Agents in grouped or priority views; parents take their most urgent sub-agent's place.
 
 import { View, div, image, svg } from "gpui-kit";
@@ -72,8 +72,8 @@ const sortOf = () => SORTS.find((s) => s.id === shared("agents.sort")) ?? SORTS[
 // "space": only the selected space's agents, "all": every space. Defaults to "space".
 const SCOPE_KEY = "agents-scope.scope";
 const SCOPES = [
-  { id: "space", label: "This space" },
-  { id: "all", label: "All" },
+  { id: "space", label: "This space", icon: "folder" },
+  { id: "all", label: "All spaces", icon: "files" },
 ];
 const scopeOf = () => SCOPES.find((s) => s.id === shared(SCOPE_KEY)) ?? SCOPES[0];
 const setScope = (id) => setShared(SCOPE_KEY, id);
@@ -142,7 +142,7 @@ export default class Agents extends View {
     });
   }
 
-  // The header's two-segment "This space | All" switch, each with its agent count.
+  // The header's two-segment icon switch (folder: this space, stacked files: all spaces), each with its agent count.
   scopeSwitch(t, current, counts) {
     return h_flex()
       .id("ag-scope")
@@ -153,24 +153,24 @@ export default class Agents extends View {
       .bg(t.raised)
       .text_size(11)
       .items_center()
-      .tooltip("Show agents of this space or all spaces (Alt+A)")
       .children(SCOPES.map((s) => {
         const on = s.id === current;
         return h_flex()
           .id(`scope-${s.id}`)
           .h(16)
-          .px(6)
+          .px(5)
           .gap(4)
           .rounded(4)
           .items_center()
           .cursor_pointer()
+          .tooltip(`${s.label} (Alt+A)`)
           .when(on, (el) => el.bg(t.selected).text_color(t.foreground))
           .when(!on, (el) => el.text_color(t.dim).hover((x) => x.text_color(t.foreground)))
           .on_click((_e, cx) => {
             setScope(s.id);
             cx.notify();
           })
-          .child(div().child(s.label))
+          .child(svg(`mods/workspace-chrome/${s.icon}.svg`).size(12).flex_none())
           .child(div().text_color(t.dim).child(String(counts[s.id])));
       }));
   }
