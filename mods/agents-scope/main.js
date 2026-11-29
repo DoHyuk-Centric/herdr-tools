@@ -72,10 +72,11 @@ const sortOf = () => SORTS.find((s) => s.id === shared("agents.sort")) ?? SORTS[
 // "space": only the selected space's agents, "all": every space. Defaults to "space".
 const SCOPE_KEY = "agents-scope.scope";
 const SCOPES = [
-  { id: "space", label: "This space", icon: "folder" },
   { id: "all", label: "All spaces", icon: "files" },
+  { id: "space", label: "This space", icon: "folder" },
 ];
-const scopeOf = () => SCOPES.find((s) => s.id === shared(SCOPE_KEY)) ?? SCOPES[0];
+const DEFAULT_SCOPE = SCOPES.find((s) => s.id === "space");
+const scopeOf = () => SCOPES.find((s) => s.id === shared(SCOPE_KEY)) ?? DEFAULT_SCOPE;
 const setScope = (id) => setShared(SCOPE_KEY, id);
 const toggleScope = () => setScope(scopeOf().id === "space" ? "all" : "space");
 
@@ -142,7 +143,7 @@ export default class Agents extends View {
     });
   }
 
-  // The header's two-segment icon switch (folder: this space, stacked files: all spaces), each with its agent count.
+  // The header's two-segment icon switch (left, stacked files: all spaces; right, folder: this space), each with its agent count.
   scopeSwitch(t, current, counts) {
     return h_flex()
       .id("ag-scope")
