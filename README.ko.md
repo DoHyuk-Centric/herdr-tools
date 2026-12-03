@@ -9,6 +9,7 @@
 | 도구 | 하는 일 | 단축키 |
 |---|---|---|
 | [**Agents Scope**](agents-scope/README.ko.md) | Agents 목록을 지금 있는 Space의 에이전트로 좁혀 보여 줍니다. 전체 Space로 바꾸는 스위치, 다른 Space 소식을 알려 주는 줄이 있고, 작업명을 앞에 둡니다. | `Alt+A` |
+| [**Default Shell**](default-shell/README.ko.md) | 새 터미널이 열릴 셸을 내 컴퓨터에 설치된 셸 목록에서 골라 바꿉니다. Herdr 설정 화면에는 없는 항목입니다. | 없음 (명령 팔레트) |
 
 도구는 계속 추가할 예정입니다. 새 도구는 이 표에 한 줄, 폴더 하나로 들어옵니다.
 
