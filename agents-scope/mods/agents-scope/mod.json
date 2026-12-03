@@ -11,5 +11,11 @@
       "command": "agents-scope.toggle-scope",
       "words": "agents scope space filter all"
     }
-  ]
+  ],
+  "tool": {
+    "name": "Agents Scope",
+    "about": "The Agents list filtered to the space you're in, with a switch to all spaces.",
+    "kind": "block",
+    "replaces": "agents"
+  }
 }
