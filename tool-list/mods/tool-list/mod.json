@@ -1,0 +1,18 @@
+{
+  "place": "none",
+  "title": "Tools",
+  "overlay": {
+    "kind": "dialog",
+    "width": 560
+  },
+  "palette": [
+    {
+      "title": "Tools: list",
+      "command": "mod.open",
+      "args": {
+        "name": "tool-list"
+      },
+      "words": "herdr tools add-ons mods installed list"
+    }
+  ]
+}
