@@ -1,0 +1,23 @@
+{
+  "place": "none",
+  "title": "Default shell",
+  "overlay": {
+    "kind": "dialog",
+    "width": 460
+  },
+  "palette": [
+    {
+      "title": "Default shell: choose",
+      "command": "mod.open",
+      "args": {
+        "name": "default-shell"
+      },
+      "words": "terminal shell powershell pwsh cmd bash zsh fish wsl nu"
+    }
+  ],
+  "tool": {
+    "name": "Default Shell",
+    "about": "Pick the shell new terminals start in.",
+    "kind": "dialog"
+  }
+}

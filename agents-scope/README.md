@@ -25,10 +25,10 @@ Requires the Herdr desktop app (built from `agents` mod 0.1.18). The app folder 
 2. Make your own copy of the main layout and point its Agents block at this mod:
 
    ```sh
-   herdr-app do layout.clone '{"name":"main","as":"main-scope"}'
+   herdr-app do layout.clone '{"name":"main","as":"main-custom"}'
    ```
 
-   In `~/.config/herdr-app/layouts/main-scope.json`, change `"mod": "agents"` to `"mod": "agents-scope"`. (If you already use your own layout, make that change there instead.)
+   In `~/.config/herdr-app/layouts/main-custom.json`, change `"mod": "agents"` to `"mod": "agents-scope"`. (If you already use your own layout, make that change there instead.)
 3. Optional, for the shortcut: add this (also in this folder's [`keys.json`](keys.json)) to the `"global"` section of `~/.config/herdr-app/keys.json`:
 
    ```json

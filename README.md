@@ -9,6 +9,8 @@ Small add-ons for the [Herdr](https://herdr.dev) desktop app. Each tool is a sep
 | Tool | What it does | Shortcut |
 |---|---|---|
 | [**Agents Scope**](agents-scope/) | The Agents list filtered to the space you're in, with a switch to all spaces, a bar for news from other spaces, and the task name first. | `Alt+A` |
+| [**Default Shell**](default-shell/) | Pick the shell new terminals start in, from a list of the shells your computer has. Herdr's settings have no option for it. | none (command palette) |
+| [**Tool List**](tool-list/) | One dialog listing the tools installed here, with a switch to turn each on or off, what it does and its shortcut. Opens dialog tools. | none (command palette) |
 
 More tools are on the way. Each one gets its own row here and its own folder.
 
@@ -24,6 +26,8 @@ Pick a tool from the table and open its folder. Every tool folder is laid out th
   keys.json        the shortcuts it expects (optional)
   mods/<tool>/     the mod itself
 ```
+
+Each mod's `mod.json` carries a `tool` entry (name, one-line description, kind, and for a layout tool the mod it replaces), which is what Tool List reads.
 
 There are two ways to install one.
 
