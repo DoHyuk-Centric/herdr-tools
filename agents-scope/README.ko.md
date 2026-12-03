@@ -25,10 +25,10 @@ Herdr 데스크톱 앱이 필요합니다(`agents` mod 0.1.18 기준으로 만�
 2. main 레이아웃을 복사해 내 것을 만들고, 그 안의 Agents 블록이 이 mod를 가리키게 합니다.
 
    ```sh
-   herdr-app do layout.clone '{"name":"main","as":"main-scope"}'
+   herdr-app do layout.clone '{"name":"main","as":"main-custom"}'
    ```
 
-   `~/.config/herdr-app/layouts/main-scope.json`에서 `"mod": "agents"`를 `"mod": "agents-scope"`로 바꿉니다. (이미 내 레이아웃을 쓰고 있다면 거기서 바꾸면 됩니다.)
+   `~/.config/herdr-app/layouts/main-custom.json`에서 `"mod": "agents"`를 `"mod": "agents-scope"`로 바꿉니다. (이미 내 레이아웃을 쓰고 있다면 거기서 바꾸면 됩니다.)
 3. 선택 사항으로, 단축키를 쓰려면 아래 내용(이 폴더의 [`keys.json`](keys.json)에도 있습니다)을 `~/.config/herdr-app/keys.json`의 `"global"` 항목에 넣습니다.
 
    ```json
