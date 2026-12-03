@@ -9,6 +9,7 @@ Small add-ons for the [Herdr](https://herdr.dev) desktop app. Each tool is a sep
 | Tool | What it does | Shortcut |
 |---|---|---|
 | [**Agents Scope**](agents-scope/) | The Agents list filtered to the space you're in, with a switch to all spaces, a bar for news from other spaces, and the task name first. | `Alt+A` |
+| [**Default Shell**](default-shell/) | Pick the shell new terminals start in, from a list of the shells your computer has. Herdr's settings have no option for it. | none (command palette) |
 
 More tools are on the way. Each one gets its own row here and its own folder.
 
