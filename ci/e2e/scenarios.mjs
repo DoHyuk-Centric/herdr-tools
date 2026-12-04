@@ -8,9 +8,10 @@
 // `t.expect(condition, what)`, and `t.state` for what later scenarios need.
 
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, fstatSync, openSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { findTools } from "../lib/repo.mjs";
+import { ROOT, findTools } from "../lib/repo.mjs";
+import { serveRepository } from "./harness.mjs";
 import { runApp } from "../lib/herdr.mjs";
 
 const FIRST_NOTE = "Deploy waits on the migration - ask before merging [e2e-first-note]";
@@ -76,6 +77,36 @@ async function closeDialog(app, name) {
   if (hasOverlay(app, name)) app.do("mod.open", { name });
   await app.waitFor(() => !hasOverlay(app, name), `the ${name} dialog to close`);
 }
+
+// ==================== Helpers: Tool List's Get tools view ====================
+
+// Whether the layout shows Herdr's own Agents list: by its name, or as the sheet main layout draws it.
+function showsShippedAgents(app) {
+  const text = readFileSync(join(app.home, "layouts", "e2e.json"), "utf8");
+  return /"mod":\s*"agents"/.test(text) || /"part":\s*"agents"/.test(text);
+}
+
+// Points the installed Tool List at another place to download from (its `tool.source`).
+function downloadFrom(app, url) {
+  const path = join(app.home, "mods", "tool-list", "mod.json");
+  const manifest = JSON.parse(readFileSync(path, "utf8"));
+  manifest.tool.source = url;
+  writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
+}
+
+// Tool List drops a command while the tool list is still downloading or another change is
+// landing, as it drops a click: the command is sent again until what it does can be seen.
+async function pressUntil(app, command, done, what) {
+  for (let attempt = 0; attempt < 12 && !done(); attempt++) {
+    app.do(command);
+    await app.waitFor(done, what, 2500).catch(() => null);
+  }
+  if (!done()) throw new Error(`timed out waiting for ${what}`);
+}
+
+// The same text, whatever the line endings of the checkout.
+const withoutReturns = (path) => readFileSync(path, "utf8").replace(/\r/g, "");
+const sameText = (a, b) => existsSync(a) && withoutReturns(a) === withoutReturns(b);
 
 async function openNoteWithKeyboard(t) {
   t.keys.press("%n");
@@ -218,7 +249,7 @@ scenario("Tool List: a block tool's switch gives the layout its shipped block ba
   await openDialog(t.app, "tool-list");
   await t.app.sleep(800);
   t.app.do("tool-list.toggle-agents-scope");
-  await t.app.waitFor(() => !uses("agents-scope") && uses("agents"), "the switch to put the shipped Agents block back");
+  await t.app.waitFor(() => !uses("agents-scope") && showsShippedAgents(t.app), "the switch to put the shipped Agents block back");
   await t.app.sleep(1200);
   t.expect(t.app.status().errors.length === 0, `the window reports no errors with the tool off (${JSON.stringify(t.app.status().errors)})`);
   t.app.do("tool-list.toggle-agents-scope");
@@ -240,6 +271,32 @@ scenario("Tool List: a dialog tool's switch takes its palette entry away, and gi
   await t.app.waitFor(() => !manifest().tool.off && manifest().palette?.length === 1, "the switch to turn Session Notes on again");
   await closeDialog(t.app, "tool-list");
   t.expect(t.app.status().errors.length === 0, `the window reports no errors (${JSON.stringify(t.app.status().errors)})`);
+});
+
+scenario("Tool List: Get tools removes a layout tool and installs it again from the repository", {}, async (t) => {
+  const folder = join(t.app.home, "mods", "agents-scope");
+  const layoutText = () => readFileSync(join(t.app.home, "layouts", "e2e.json"), "utf8");
+  const shortcut = () => JSON.parse(readFileSync(join(t.app.home, "keys.json"), "utf8")).global?.["alt-a"];
+  const repository = await serveRepository();
+  try {
+    downloadFrom(t.app, repository.url);
+    await openDialog(t.app, "tool-list");
+    t.app.do("tool-list.get");
+    await pressUntil(t.app, "tool-list.remove-agents-scope", () => !existsSync(folder), "Remove to delete the tool's folder");
+    t.expect(showsShippedAgents(t.app) && !layoutText().includes('"agents-scope"'), "the layout has Herdr's own Agents block back");
+    t.expect(shortcut() === undefined, `the tool's shortcut is out of keys.json (${JSON.stringify(shortcut())})`);
+    t.expect(t.app.status().errors.length === 0, `the window reports no errors with the tool removed (${JSON.stringify(t.app.status().errors)})`);
+    t.shot("tool-removed");
+    await pressUntil(t.app, "tool-list.install-agents-scope", () => layoutText().includes('"agents-scope"'), "Install to download the tool and place it in the layout");
+    for (const file of ["main.js", "mod.json"]) t.expect(sameText(join(folder, file), join(ROOT, "agents-scope", "mods", "agents-scope", file)), `${file} is the repository's`);
+    t.expect(shortcut() === "agents-scope.toggle-scope", `the tool's shortcut is back in keys.json (${JSON.stringify(shortcut())})`);
+    await t.app.sleep(SWITCH_SETTLES);
+    t.expect(t.app.status().errors.length === 0, `the window reports no errors with the tool installed again (${JSON.stringify(t.app.status().errors)})`);
+    t.shot("tool-installed-again");
+    await closeDialog(t.app, "tool-list");
+  } finally {
+    repository.close();
+  }
 });
 
 scenario("Default Shell: opening the dialog changes no setting", {}, async (t) => {

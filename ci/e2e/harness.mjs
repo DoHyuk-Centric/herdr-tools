@@ -5,9 +5,10 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { join } from "node:path";
 import { herdrApp, herdrCore, isolatedEnv, runApp } from "../lib/herdr.mjs";
-import { findTools, readJson } from "../lib/repo.mjs";
+import { ROOT, filesUnder, findTools, isAppWritten, readJson } from "../lib/repo.mjs";
 
 const START_TIMEOUT = 90_000;
 const STEP_TIMEOUT = 15_000;
@@ -223,4 +224,39 @@ export function replaceLayoutMods(node, replaced = { "agents-scope": 0, "session
   }
   for (const value of Object.values(node)) replaceLayoutMods(value, replaced);
   return replaced;
+}
+
+// ==================== Repository: this checkout, served as Tool List's download source ====================
+
+// Tool List downloads tools.json and the tools' files from a web address. For
+// the scenarios that address is this computer, serving the checkout that is
+// under test: what gets installed is the code of this pull request, and the
+// run does not depend on what is published. Resolves { url, close }.
+
+// Only the pages Tool List asks for are served, read before the server starts:
+// the tool list, and each file of each tool's mods. Nothing a request says names a file.
+function repositoryPages() {
+  const pages = new Map([["/tools.json", readFileSync(join(ROOT, "tools.json"))]]);
+  for (const tool of findTools()) {
+    for (const mod of tool.mods) {
+      for (const path of filesUnder(mod.folder)) {
+        const name = path.slice(mod.folder.length + 1).split("\\").join("/");
+        if (!isAppWritten(name.split("/").pop())) pages.set(`/${tool.name}/mods/${mod.name}/${name}`, readFileSync(path));
+      }
+    }
+  }
+  return pages;
+}
+
+export function serveRepository() {
+  const pages = repositoryPages();
+  const server = createServer((request, response) => {
+    const text = request.method === "GET" ? pages.get(request.url) : undefined;
+    if (text === undefined) return response.writeHead(404).end();
+    response.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(text);
+  });
+  return new Promise((done, failed) => {
+    server.once("error", failed);
+    server.listen(0, "127.0.0.1", () => done({ url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }));
+  });
 }

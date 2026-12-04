@@ -41,6 +41,34 @@ test("a layout tool swaps in for the mod it replaces, and back", () => {
   assert.ok(layoutUses(tree, "agents-scope") && !layoutUses(tree, "agents"));
   assert.equal(swapMod(tree, "agents-scope", "agents"), 1);
   assert.equal(swapMod(tree, "missing", "x"), 0);
+  assert.deepEqual(tree, { type: "row", children: [{ content: { mod: "agents" } }, { header: { mod: "pane" } }] });
+});
+
+test("in a copy of the sheet main layout, a tool takes the sheet form's place and gives it back", () => {
+  const sheetMain = () => ({
+    type: "row",
+    children: [
+      { content: { mod: "sheet-side", props: { part: "spaces" } } },
+      { content: { mod: "sheet-side", props: { part: "agents" } } },
+      { content: { pane: { header: { content: { mod: "sheet-pane" } } } } },
+    ],
+  });
+  const tree = sheetMain();
+  assert.ok(layoutUses(tree, "agents") && layoutUses(tree, "pane") && !layoutUses(tree, "spaces"));
+  assert.equal(swapMod(tree, "agents", "agents-scope"), 1);
+  assert.equal(swapMod(tree, "pane", "session-notes-pane"), 1);
+  assert.deepEqual(tree.children[1].content, { mod: "agents-scope" });
+  assert.deepEqual(tree.children[2].content.pane.header.content, { mod: "session-notes-pane" });
+  assert.ok(!layoutUses(tree, "agents") && !layoutUses(tree, "pane"));
+  assert.equal(swapMod(tree, "agents-scope", "agents"), 1);
+  assert.equal(swapMod(tree, "session-notes-pane", "pane"), 1);
+  assert.deepEqual(tree, sheetMain());
+});
+
+test("a name every object has is not a shipped mod with a sheet form", () => {
+  const tree = { content: { mod: "sheet-side", props: { part: "agents" } } };
+  assert.ok(!layoutUses(tree, "constructor") && !layoutUses(tree, "toString"));
+  assert.equal(swapMod(tree, "constructor", "x"), 0);
 });
 
 test("a catalog can't name files outside a mod folder", () => {
