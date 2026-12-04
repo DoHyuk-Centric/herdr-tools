@@ -43,14 +43,15 @@ Windows (PowerShell):
 
 ```powershell
 $d = "$HOME\.config\herdr-app\mods\tool-list"; New-Item -ItemType Directory -Force $d | Out-Null
-"main.js","catalog.js","installer.js","mod.json" | ForEach-Object { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$_" -OutFile "$d\$_" }
+try { "main.js","catalog.js","installer.js","mod.json" | ForEach-Object { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$_" -OutFile "$d\$_" -ErrorAction Stop }; "Tool List installed. In Herdr, press Ctrl+Shift+P and run Tools: list." } catch { "Tool List was not installed: $_" }
 ```
 
 macOS and Linux:
 
 ```sh
-d=~/.config/herdr-app/mods/tool-list; mkdir -p "$d"
-for f in main.js catalog.js installer.js mod.json; do curl -fsSL "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$f" -o "$d/$f"; done
+d=~/.config/herdr-app/mods/tool-list; mkdir -p "$d"; ok=1
+for f in main.js catalog.js installer.js mod.json; do curl -fsSL "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$f" -o "$d/$f" || ok=0; done
+[ "$ok" = 1 ] && echo "Tool List installed. In Herdr, open the command palette and run Tools: list." || echo "Tool List was not installed."
 ```
 
 Or copy this folder's `mods/tool-list/` into `~/.config/herdr-app/mods/` by hand. Either way, check it: `herdr-app check ~/.config/herdr-app/mods/tool-list`

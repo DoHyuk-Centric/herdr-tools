@@ -38,14 +38,15 @@ Windows (PowerShell):
 
 ```powershell
 $d = "$HOME\.config\herdr-app\mods\tool-list"; New-Item -ItemType Directory -Force $d | Out-Null
-"main.js","catalog.js","installer.js","mod.json" | ForEach-Object { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$_" -OutFile "$d\$_" }
+try { "main.js","catalog.js","installer.js","mod.json" | ForEach-Object { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$_" -OutFile "$d\$_" -ErrorAction Stop }; "Tool List installed. In Herdr, press Ctrl+Shift+P and run Tools: list." } catch { "Tool List was not installed: $_" }
 ```
 
 macOS, Linux:
 
 ```sh
-d=~/.config/herdr-app/mods/tool-list; mkdir -p "$d"
-for f in main.js catalog.js installer.js mod.json; do curl -fsSL "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$f" -o "$d/$f"; done
+d=~/.config/herdr-app/mods/tool-list; mkdir -p "$d"; ok=1
+for f in main.js catalog.js installer.js mod.json; do curl -fsSL "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$f" -o "$d/$f" || ok=0; done
+[ "$ok" = 1 ] && echo "Tool List installed. In Herdr, open the command palette and run Tools: list." || echo "Tool List was not installed."
 ```
 
 그다음 명령 팔레트(`Ctrl+Shift+P`)에서 **Tools: list**를 열고 **Get tools**로 갑니다. 이 저장소의 모든 도구가 **Install** 버튼과 함께 나옵니다. 버튼을 누르면 도구 파일을 내려받고, 단축키를 `keys.json`에 더하고(이미 쓰는 키는 건드리지 않습니다), 내 레이아웃이면 바로 켜 줍니다. 업데이트와 제거도 같은 화면에서 합니다.
