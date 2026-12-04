@@ -23,6 +23,8 @@ Open it from the command palette (`Ctrl+Shift+P`): **Default shell: choose**.
 
 Requires the Herdr desktop app (built on app 0.1.18 with herdr-core 0.1.22). The app folder is `~/.config/herdr-app` (on Windows `C:\Users\<you>\.config\herdr-app`).
 
+**Easiest:** with [Tool List](../tool-list/) installed, open **Tools: list**, go to **Get tools** and press **Install**. It does the steps below for you. To do them by hand:
+
 1. Copy this folder's `mods/default-shell/` into `~/.config/herdr-app/mods/`.
 2. Check it: `herdr-app check ~/.config/herdr-app/mods/default-shell`
 

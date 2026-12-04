@@ -12,7 +12,13 @@
       "args": {
         "name": "tool-list"
       },
-      "words": "herdr tools add-ons mods installed list"
+      "words": "herdr tools add-ons mods installed list install get update remove"
     }
-  ]
+  ],
+  "tool": {
+    "name": "Tool List",
+    "about": "The tools installed here, each with an on/off switch, and the ones you can add.",
+    "kind": "dialog",
+    "reaches": "Downloads the tool list, and the tools you install, from this repository on GitHub. Edits keys.json and your own layouts."
+  }
 }

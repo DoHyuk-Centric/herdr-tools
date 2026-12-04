@@ -18,6 +18,7 @@
   "tool": {
     "name": "Default Shell",
     "about": "Pick the shell new terminals start in.",
-    "kind": "dialog"
+    "kind": "dialog",
+    "reaches": "Runs a program to find your shells, and writes one line of herdr-core's config.toml."
   }
 }
