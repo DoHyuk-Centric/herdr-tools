@@ -1,0 +1,60 @@
+{
+  "//": [
+    "What each mod reaches, kept in step with its code by ci/static/capabilities.mjs.",
+    "capabilities: exec (runs programs), hc (drives herdr-core), network, fs-read, fs-write,",
+    "system-info, feedback, open-url, clipboard-read, clipboard-write, link-handler, app-exit.",
+    "commands: the app commands it names. hosts: the hosts of the URLs in its code.",
+    "dynamicCommands: it runs a command whose name is not written at the call.",
+    "A change here is a change to what a tool can do on someone's computer: review it as one."
+  ],
+  "mods": {
+    "agents-scope": {
+      "capabilities": [],
+      "commands": [
+        "layout.resize",
+        "pane.focus",
+        "terminal.peek",
+        "terminal.pin"
+      ],
+      "hosts": []
+    },
+    "default-shell": {
+      "capabilities": [
+        "exec",
+        "fs-read",
+        "fs-write"
+      ],
+      "commands": [],
+      "hosts": []
+    },
+    "session-notes": {
+      "capabilities": [
+        "fs-read",
+        "fs-write"
+      ],
+      "commands": [],
+      "hosts": []
+    },
+    "session-notes-pane": {
+      "capabilities": [],
+      "commands": [
+        "pane.close",
+        "pane.focus",
+        "pane.split",
+        "pane.zoom"
+      ],
+      "hosts": [],
+      "dynamicCommands": true
+    },
+    "tool-list": {
+      "capabilities": [
+        "fs-read",
+        "fs-write"
+      ],
+      "commands": [
+        "mod.open"
+      ],
+      "hosts": []
+    }
+  }
+}
