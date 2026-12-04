@@ -122,24 +122,66 @@ export const keyLabel = (combo) => combo.split("-").map((part) => (part.length =
 
 // ==================== Layouts: where a layout places a mod ====================
 
+// Since Herdr 0.1.19 the main layout does not name these shipped mods: its
+// "sheet" mods draw them. The Agents list is sheet-side with part "agents",
+// a pane's header is sheet-pane. A layout copied from that main places a tool
+// where the sheet form is, and gets the sheet form back when the tool goes.
+const SHEET_FORMS = {
+  agents: { mod: "sheet-side", props: { part: "agents" } },
+  pane: { mod: "sheet-pane" },
+};
+
+const sheetFormOf = (mod) => (Object.prototype.hasOwnProperty.call(SHEET_FORMS, mod) ? SHEET_FORMS[mod] : null);
+
+// True when this one placement is the sheet form of the shipped mod.
+function isSheetForm(node, mod) {
+  const form = sheetFormOf(mod);
+  if (!form || node.mod !== form.mod) return false;
+  return Object.entries(form.props ?? {}).every(([name, value]) => node.props?.[name] === value);
+}
+
+// True when this one placement shows the mod: by its name, or by its sheet form.
+const places = (node, mod) => node.mod === mod || isSheetForm(node, mod);
+
+// True when any placement in the tree is a sheet mod: the layout is a copy of the sheet main.
+function isSheetLayout(node) {
+  if (!node || typeof node !== "object") return false;
+  if (typeof node.mod === "string" && node.mod.startsWith("sheet-")) return true;
+  return Object.values(node).some(isSheetLayout);
+}
+
 // True when the layout tree places this mod anywhere: a block, a pane header,
 // a stack header, a floating block.
 export function layoutUses(node, mod) {
   if (!node || typeof node !== "object") return false;
-  if (node.mod === mod) return true;
+  if (places(node, mod)) return true;
   return Object.values(node).some((child) => layoutUses(child, mod));
 }
 
-// Renames every placement of one mod to another in a layout tree. Returns how many.
-export function swapMod(node, from, to) {
+// Puts one mod in a placement. Props that belonged to a sheet form go with it,
+// and come back with it; any other props stay as the person has them.
+function placeMod(node, from, to, sheet) {
+  const leaving = isSheetForm(node, from) ? sheetFormOf(from) : null;
+  const arriving = sheet ? sheetFormOf(to) : null;
+  if (leaving?.props) delete node.props;
+  node.mod = arriving ? arriving.mod : to;
+  if (arriving?.props) node.props = { ...arriving.props };
+}
+
+function swapPlacements(node, from, to, sheet) {
   if (!node || typeof node !== "object") return 0;
   let swapped = 0;
-  if (node.mod === from) {
-    node.mod = to;
+  if (places(node, from)) {
+    placeMod(node, from, to, sheet);
     swapped++;
   }
-  for (const child of Object.values(node)) swapped += swapMod(child, from, to);
+  for (const child of Object.values(node)) swapped += swapPlacements(child, from, to, sheet);
   return swapped;
+}
+
+// Changes every placement of one mod to another in a layout tree. Returns how many.
+export function swapMod(tree, from, to) {
+  return swapPlacements(tree, from, to, isSheetLayout(tree));
 }
 
 // ==================== Catalog: is this the shape the installer can use? ====================
