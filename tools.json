@@ -1,0 +1,94 @@
+{
+  "tools": [
+    {
+      "id": "agents-scope",
+      "name": "Agents Scope",
+      "about": "The Agents list filtered to the space you're in, with a switch to all spaces.",
+      "mods": [
+        {
+          "name": "agents-scope",
+          "kind": "block",
+          "replaces": "agents",
+          "files": {
+            "main.js": "a74208c7",
+            "mod.json": "3df7fa3c"
+          }
+        }
+      ],
+      "keys": {
+        "global": {
+          "alt-a": "agents-scope.toggle-scope"
+        }
+      }
+    },
+    {
+      "id": "default-shell",
+      "name": "Default Shell",
+      "about": "Pick the shell new terminals start in.",
+      "reaches": "Runs a program to find your shells, and writes one line of herdr-core's config.toml.",
+      "mods": [
+        {
+          "name": "default-shell",
+          "kind": "dialog",
+          "files": {
+            "main.js": "2b32e6db",
+            "mod.json": "55d6cc6d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-notes",
+      "name": "Session Notes",
+      "about": "A private note for each terminal, kept on this computer only.",
+      "mods": [
+        {
+          "name": "session-notes",
+          "kind": "dialog",
+          "files": {
+            "main.js": "c526fe31",
+            "mod.json": "d30f4d44",
+            "store.js": "251d46ca"
+          }
+        },
+        {
+          "name": "session-notes-pane",
+          "kind": "block",
+          "replaces": "pane",
+          "files": {
+            "close.svg": "5d967750",
+            "main.js": "0c2879c0",
+            "mod.json": "e889d1a7",
+            "split-down.svg": "8fcb2615",
+            "split-right.svg": "5a7431b4",
+            "unzoom.svg": "b8917a75",
+            "zoom.svg": "f7c72ca1"
+          }
+        }
+      ],
+      "keys": {
+        "global": {
+          "alt-n": "mod.open:session-notes"
+        }
+      }
+    },
+    {
+      "id": "tool-list",
+      "name": "Tool List",
+      "about": "The tools installed here, each with an on/off switch, and the ones you can add.",
+      "reaches": "Downloads the tool list, and the tools you install, from this repository on GitHub. Edits keys.json and your own layouts.",
+      "mods": [
+        {
+          "name": "tool-list",
+          "kind": "dialog",
+          "files": {
+            "catalog.js": "19abc965",
+            "installer.js": "88895a83",
+            "main.js": "c217c569",
+            "mod.json": "b1f0a572"
+          }
+        }
+      ]
+    }
+  ]
+}

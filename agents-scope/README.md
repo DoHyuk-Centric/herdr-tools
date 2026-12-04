@@ -21,6 +21,8 @@ Everything else (Priority and Grouped sorting, pinning, sub-agent trees, the col
 
 Requires the Herdr desktop app (built from `agents` mod 0.1.18). The app folder is `~/.config/herdr-app` (on Windows `C:\Users\<you>\.config\herdr-app`).
 
+**Easiest:** with [Tool List](../tool-list/) installed, open **Tools: list**, go to **Get tools** and press **Install**. It does the steps below for you. To do them by hand:
+
 1. Copy this folder's `mods/agents-scope/` into `~/.config/herdr-app/mods/`.
 2. Make your own copy of the main layout and point its Agents block at this mod:
 

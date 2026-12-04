@@ -49,12 +49,17 @@
     "tool-list": {
       "capabilities": [
         "fs-read",
-        "fs-write"
+        "fs-write",
+        "network"
       ],
       "commands": [
+        "layout.clone",
+        "layout.switch",
         "mod.open"
       ],
-      "hosts": []
+      "hosts": [
+        "raw.githubusercontent.com"
+      ]
     }
   }
 }

@@ -45,6 +45,8 @@ jobs:
         run: npm ci --prefix ci --ignore-scripts
       - name: Repository checks
         run: node ci/verify.mjs
+      - name: tools.json matches the tool folders, and Tool List's install rules hold
+        run: npm run check
       - name: One tool per pull request
         if: github.event_name == 'pull_request'
         env:
