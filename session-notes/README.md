@@ -23,7 +23,7 @@ Besides the button, `Alt+N` and the command palette (`Ctrl+Shift+P`, **Session n
 
 Requires the Herdr desktop app (built on app 0.1.20). The app folder is `~/.config/herdr-app` (on Windows `C:\Users\<you>\.config\herdr-app`).
 
-**Easiest:** with [Tool List](../tool-list/) installed, open **Tools: list**, go to **Get tools** and press **Install**. It does the steps below for you. To do them by hand:
+**Easiest:** with [Tool List](../tool-list/) installed, open **Tools: list**, go to **Get tools** and press **Install**. It does the steps below for you, except that in a layout copied from Herdr 0.1.19 or later it does not yet find the pane header for the button: do step 3 by hand there. To do them all by hand:
 
 1. Copy this folder's `mods/session-notes/` and `mods/session-notes-pane/` into `~/.config/herdr-app/mods/`.
 2. Add the shortcut from [`keys.json`](keys.json) to the `"global"` section of `~/.config/herdr-app/keys.json`:
@@ -38,11 +38,11 @@ Requires the Herdr desktop app (built on app 0.1.20). The app folder is `~/.conf
    herdr-app do layout.clone '{"name":"main","as":"main-custom"}'
    ```
 
-   In `~/.config/herdr-app/layouts/main-custom.json`, in the pane `header`, change `"mod": "pane"` to `"mod": "session-notes-pane"`. (If you already use your own layout, make that change there instead.)
+   In `~/.config/herdr-app/layouts/main-custom.json`, in the pane `header`, change `"mod": "sheet-pane"` to `"mod": "session-notes-pane"`. In a layout copied before Herdr 0.1.19 the header names the `pane` mod instead: change that name. (If you already use your own layout, make the change there instead.)
 
 4. Check both: `herdr-app check ~/.config/herdr-app/mods/session-notes` and `herdr-app check ~/.config/herdr-app/mods/session-notes-pane`
 
-The button is optional: without step 3 the shortcut and the palette still open the notes. To remove the tool, put `"mod": "pane"` back, then delete the two folders and the shortcut. Your notes stay in `~/.config/herdr-app/session-notes/`; delete that folder too if you want them gone.
+The button is optional: without step 3 the shortcut and the palette still open the notes. To remove the tool, put the header's mod back as it was (`"mod": "sheet-pane"` in a copy of today's `main`), then delete the two folders and the shortcut. Your notes stay in `~/.config/herdr-app/session-notes/`; delete that folder too if you want them gone.
 
 ## Notes
 
