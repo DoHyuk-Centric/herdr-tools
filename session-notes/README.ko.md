@@ -23,7 +23,7 @@
 
 Herdr 데스크톱 앱이 필요합니다(앱 0.1.20 기준으로 만들었습니다). 앱 폴더는 `~/.config/herdr-app`입니다(Windows는 `C:\Users\<사용자>\.config\herdr-app`).
 
-**가장 쉬운 방법:** [Tool List](../tool-list/README.ko.md)가 설치되어 있다면 **Tools: list**를 열고 **Get tools**에서 **Install**을 누르면 됩니다. 아래 단계를 대신 해 줍니다. 직접 하려면:
+**가장 쉬운 방법:** [Tool List](../tool-list/README.ko.md)가 설치되어 있다면 **Tools: list**를 열고 **Get tools**에서 **Install**을 누르면 됩니다. 아래 단계를 대신 해 줍니다. 다만 Herdr 0.1.19 이후에 복사한 레이아웃에서는 아직 버튼을 넣을 pane 머리줄을 찾지 못하므로, 그 경우 3번은 직접 해야 합니다. 전부 직접 하려면:
 
 1. 이 폴더의 `mods/session-notes/`와 `mods/session-notes-pane/`을 `~/.config/herdr-app/mods/`에 복사합니다.
 2. [`keys.json`](keys.json)의 단축키를 `~/.config/herdr-app/keys.json`의 `"global"` 항목에 넣습니다.
@@ -38,11 +38,11 @@ Herdr 데스크톱 앱이 필요합니다(앱 0.1.20 기준으로 만들었습�
    herdr-app do layout.clone '{"name":"main","as":"main-custom"}'
    ```
 
-   `~/.config/herdr-app/layouts/main-custom.json`의 pane `header`에서 `"mod": "pane"`을 `"mod": "session-notes-pane"`으로 바꿉니다. (이미 내 레이아웃을 쓰고 있다면 거기서 바꿉니다.)
+   `~/.config/herdr-app/layouts/main-custom.json`의 pane `header`에서 `"mod": "sheet-pane"`을 `"mod": "session-notes-pane"`으로 바꿉니다. Herdr 0.1.19보다 전에 복사한 레이아웃에서는 머리줄이 `pane` mod를 가리키므로 그 이름을 바꿉니다. (이미 내 레이아웃을 쓰고 있다면 거기서 바꿉니다.)
 
 4. 둘 다 검사합니다: `herdr-app check ~/.config/herdr-app/mods/session-notes`, `herdr-app check ~/.config/herdr-app/mods/session-notes-pane`
 
-버튼은 선택입니다. 3번을 건너뛰어도 단축키와 팔레트로 노트를 열 수 있습니다. 도구를 없애려면 `"mod": "pane"`으로 되돌린 뒤 두 폴더와 단축키를 지웁니다. 노트는 `~/.config/herdr-app/session-notes/`에 남으니, 노트도 없애려면 그 폴더까지 지웁니다.
+버튼은 선택입니다. 3번을 건너뛰어도 단축키와 팔레트로 노트를 열 수 있습니다. 도구를 없애려면 머리줄의 mod를 원래대로(지금의 `main`을 복사한 레이아웃이라면 `"mod": "sheet-pane"`) 되돌린 뒤 두 폴더와 단축키를 지웁니다. 노트는 `~/.config/herdr-app/session-notes/`에 남으니, 노트도 없애려면 그 폴더까지 지웁니다.
 
 ## 참고
 
