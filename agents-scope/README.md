@@ -21,7 +21,7 @@ Everything else (Priority and Grouped sorting, pinning, sub-agent trees, the col
 
 Requires the Herdr desktop app (built from `agents` mod 0.1.18). The app folder is `~/.config/herdr-app` (on Windows `C:\Users\<you>\.config\herdr-app`).
 
-**Easiest:** with [Tool List](../tool-list/) installed, open **Tools: list**, go to **Get tools** and press **Install**. It does the steps below for you. To do them by hand:
+**Easiest:** with [Tool List](../tool-list/) installed, open **Tools: list**, go to **Get tools** and press **Install**. It does the steps below for you, except that in a layout copied from Herdr 0.1.19 or later it does not yet find the Agents block: do step 2 by hand there. To do them all by hand:
 
 1. Copy this folder's `mods/agents-scope/` into `~/.config/herdr-app/mods/`.
 2. Make your own copy of the main layout and point its Agents block at this mod:
@@ -30,7 +30,19 @@ Requires the Herdr desktop app (built from `agents` mod 0.1.18). The app folder 
    herdr-app do layout.clone '{"name":"main","as":"main-custom"}'
    ```
 
-   In `~/.config/herdr-app/layouts/main-custom.json`, change `"mod": "agents"` to `"mod": "agents-scope"`. (If you already use your own layout, make that change there instead.)
+   In `~/.config/herdr-app/layouts/main-custom.json`, find the Agents block:
+
+   ```json
+   "content": { "mod": "sheet-side", "props": { "part": "agents" } }
+   ```
+
+   and make it this mod (the `props` line goes away):
+
+   ```json
+   "content": { "mod": "agents-scope" }
+   ```
+
+   The file spreads the block over several lines; it is the only one with `"part": "agents"`. In a layout copied before Herdr 0.1.19 the block names the `agents` mod itself: change that name to `agents-scope`. (If you already use your own layout, make the change there instead.)
 3. Optional, for the shortcut: add this (also in this folder's [`keys.json`](keys.json)) to the `"global"` section of `~/.config/herdr-app/keys.json`:
 
    ```json
