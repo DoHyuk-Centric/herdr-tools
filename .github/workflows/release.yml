@@ -1,0 +1,75 @@
+name: Release
+
+# A push to main is a release (dev is merged into main when it is ready).
+# Everything CI checks is checked again on the exact commit, then each tool is
+# packed into a zip and published with checksums and a signed statement of
+# where it was built. Nothing is published if any check fails, or if no tool
+# changed since the release before.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history and the tags: the notes compare with the release before.
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci --prefix ci --ignore-scripts
+      - name: Pack every tool
+        run: node ci/release/package.mjs --out dist --commit "$GITHUB_SHA"
+      - name: Write the notes, and see whether any tool changed
+        id: notes
+        run: node ci/release/notes.mjs --out dist/NOTES.md
+      - name: Sign where the archives were built
+        if: steps.notes.outputs.changed == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.zip
+            dist/release.json
+      - name: Publish the release
+        if: steps.notes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/*.zip dist/release.json dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Herdr Tools $tag" --notes-file dist/NOTES.md
+          echo "Published $tag" >> "$GITHUB_STEP_SUMMARY"
+      - name: Nothing to publish
+        if: steps.notes.outputs.changed != 'true'
+        env:
+          PREVIOUS: ${{ steps.notes.outputs.previous }}
+        run: echo "No tool changed since $PREVIOUS; no release was made." >> "$GITHUB_STEP_SUMMARY"

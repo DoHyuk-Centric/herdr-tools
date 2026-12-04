@@ -1,0 +1,21 @@
+{
+  "name": "herdr-tools-ci",
+  "private": true,
+  "type": "module",
+  "description": "Verification, release and end-to-end scripts for Herdr Tools. The tools themselves need nothing from npm.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "verify": "node verify.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "herdr:check": "node herdr/check.mjs",
+    "herdr:typecheck": "node herdr/typecheck.mjs",
+    "herdr:compat": "node herdr/compat.mjs",
+    "e2e": "node e2e/run.mjs",
+    "package": "node release/package.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

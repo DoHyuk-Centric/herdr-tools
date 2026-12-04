@@ -1,0 +1,164 @@
+name: CI
+
+# Every pull request and every push to dev; a push to main runs the same jobs
+# through release.yml, before anything is published. The jobs go from what
+# needs nothing (the repository's own files) to what runs the tools' code in a
+# real Herdr app. Nothing here has a secret or a token that can write: a pull
+# request from a fork runs the same way.
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request or branch replaces the run before it.
+# (Called from release.yml, the group is the release's own and is never cancelled.)
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }}
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  # Structure, shortcuts, what each mod can reach, hidden characters and secrets.
+  # Only once those pass do the tests run, which load Session Notes' file code
+  # under Node. The jobs that run the tools in the app wait for this one.
+  static:
+    name: Static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install the checks' one dependency (no install scripts)
+        run: npm ci --prefix ci --ignore-scripts
+      - name: Repository checks
+        run: node ci/verify.mjs
+      - name: tools.json matches the tool folders, and Tool List's install rules hold
+        run: npm run check
+      - name: One tool per pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: node ci/static/scope.mjs
+      - name: Tests of the checks and of the tools' file code
+        run: npm test --prefix ci
+      - name: The release archives can be built
+        run: node ci/release/package.mjs --out dist
+
+  # What the locked Herdr version means for the tools, from the app's source.
+  compat:
+    name: Herdr compatibility (locked version)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix ci --ignore-scripts
+      - name: Compare with the app's source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node ci/herdr/compat.mjs --report compat.md
+      - name: Show the findings
+        if: always()
+        run: test -f compat.md && cat compat.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  # Loads every mod in the real app and checks its code against the app's own
+  # types. This runs the tools' start-up code, so it waits for the static checks.
+  herdr:
+    name: Herdr app (${{ matrix.os }})
+    needs: static
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    # The tools are built and tested on Windows. Linux is tried and reported,
+    # and does not hold a pull request back until it has proved itself.
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            experimental: false
+          - os: ubuntu-latest
+            experimental: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix ci --ignore-scripts
+      - name: What a Linux runner lacks for a window (a display, a software Vulkan driver)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libwayland-client0 libasound2t64 libfontconfig1
+      - name: Install the locked Herdr app and core (sha256 checked)
+        run: node ci/herdr/install.mjs
+      - name: herdr-app check, every mod
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a node ci/herdr/check.mjs; else node ci/herdr/check.mjs; fi
+      - name: The tools' code against the app's types
+        run: node ci/herdr/typecheck.mjs
+
+  # The user scenarios, in a real window with a home and a core of its own.
+  e2e:
+    name: User scenarios (Windows)
+    needs: herdr
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefix ci --ignore-scripts
+      - name: Install the locked Herdr app and core (sha256 checked)
+        run: node ci/herdr/install.mjs
+      - name: Run the scenarios
+        env:
+          # A scenario that cannot type is a failure here, not a skip.
+          E2E_KEYBOARD: required
+        run: node ci/e2e/run.mjs
+      - name: Keep the pictures, the app's log and the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ github.run_id }}
+          path: ci/e2e/out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # A new or changed dependency of the checks with a known vulnerability.
+  dependencies:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
