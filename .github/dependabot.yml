@@ -11,3 +11,9 @@ updates:
     schedule:
       interval: weekly
     target-branch: dev
+    ignore:
+      # The checks read the mods with TypeScript's compiler API, and 7.x does not
+      # offer it in the shape they use (the checks fail on 7.0.2). A new major
+      # version is taken by hand, with the checks changed to fit.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
