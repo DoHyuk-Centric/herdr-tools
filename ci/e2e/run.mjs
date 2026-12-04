@@ -15,7 +15,7 @@ import { Keyboard, NoKeyboard, keyboardRequired } from "./keyboard.mjs";
 import { scenarios } from "./scenarios.mjs";
 import { ROOT } from "../lib/repo.mjs";
 import { installedVersion } from "../lib/herdr.mjs";
-import { plain, writeSummary } from "../lib/report.mjs";
+import { escapeCell, plain, writeSummary } from "../lib/report.mjs";
 
 const OUT = join(ROOT, "ci", "e2e", "out");
 
@@ -141,7 +141,7 @@ function checkAppLog(app) {
 const MARK = { passed: "✅", failed: "❌", skipped: "⏭️" };
 
 function toMarkdown(results) {
-  const rows = results.map((result) => `| ${MARK[result.status]} ${result.status} | ${result.title} | ${result.notes.map(plain).join("<br>").replace(/\|/g, "\\|")} |`);
+  const rows = results.map((result) => `| ${MARK[result.status]} ${result.status} | ${result.title} | ${result.notes.map((note) => escapeCell(plain(note))).join("<br>")} |`);
   return ["## User scenarios", "", "| Result | Scenario | Notes |", "|---|---|---|", ...rows, ""].join("\n");
 }
 

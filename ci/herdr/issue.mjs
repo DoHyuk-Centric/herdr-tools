@@ -3,7 +3,7 @@
 // herdr-watch.yml with the results in the environment and `gh` signed in.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -100,7 +100,8 @@ function findIssue(title) {
 }
 
 function bodyFile(body) {
-  const path = join(tmpdir(), `herdr-issue-${process.pid}.md`);
+  // A folder of this run's own: a file with a name others can guess in the shared temp folder is not safe.
+  const path = join(mkdtempSync(join(tmpdir(), "herdr-issue-")), "body.md");
   writeFileSync(path, body);
   return path;
 }

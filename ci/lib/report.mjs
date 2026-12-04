@@ -48,7 +48,8 @@ export class Report {
   }
 }
 
-const escapeCell = (text) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
+// Text for one cell of a Markdown table: a backslash or a bar would end or bend the cell.
+export const escapeCell = (text) => text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 // An annotation's text is one line: GitHub reads %0A as a line break.
 const escapeAnnotation = (text) => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 // A property (the file name comes from the pull request): a comma or colon would start another one.

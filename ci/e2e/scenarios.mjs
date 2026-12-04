@@ -8,7 +8,7 @@
 // `t.expect(condition, what)`, and `t.state` for what later scenarios need.
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { findTools } from "../lib/repo.mjs";
 import { runApp } from "../lib/herdr.mjs";
@@ -38,10 +38,16 @@ function filesUnder(folder, except = []) {
 
 // Whether a file holds the text. A socket or a file in use cannot be read, and cannot hold a note either.
 function holdsText(path, text) {
+  let file;
   try {
-    return statSync(path).isFile() && statSync(path).size < 5_000_000 && readFileSync(path).includes(text);
+    // Opened once, then asked about: the file that is measured is the file that is read.
+    file = openSync(path, "r");
+    const about = fstatSync(file);
+    return about.isFile() && about.size < 5_000_000 && readFileSync(file).includes(text);
   } catch {
     return false;
+  } finally {
+    if (file !== undefined) closeSync(file);
   }
 }
 

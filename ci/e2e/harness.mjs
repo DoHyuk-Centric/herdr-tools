@@ -37,7 +37,12 @@ export class Herdr {
   // The app remembers in shared state that it was skipped.
   skipWelcome() {
     const path = join(this.home, "shared.json");
-    if (!existsSync(path)) writeFileSync(path, JSON.stringify({ "frame.welcomed": "skipped" }) + "\n");
+    try {
+      // "wx": only if the file is not there yet (after a restart it holds the run's state).
+      writeFileSync(path, JSON.stringify({ "frame.welcomed": "skipped" }) + "\n", { flag: "wx" });
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
   }
 
   async openWindow() {
