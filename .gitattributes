@@ -1,0 +1,5 @@
+# The checks and workflows are the same bytes on every computer (a release
+# archive, a PowerShell script and a shell step all depend on it).
+ci/** text eol=lf
+.github/** text eol=lf
+*.png binary

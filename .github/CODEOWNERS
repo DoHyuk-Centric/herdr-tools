@@ -1,0 +1,6 @@
+# The files that decide what is checked and what a tool may reach: a change to
+# any of them needs the owner's review, whoever opens the pull request.
+/.github/                 @DoHyuk-Centric
+/ci/                      @DoHyuk-Centric
+/ci/capabilities.json     @DoHyuk-Centric
+/ci/herdr.lock.json       @DoHyuk-Centric

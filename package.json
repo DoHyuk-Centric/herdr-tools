@@ -1,0 +1,10 @@
+{
+  "name": "herdr-tools",
+  "private": true,
+  "type": "module",
+  "description": "Repository scripts for Herdr Tools. The tools themselves need nothing from npm.",
+  "scripts": {
+    "catalog": "node scripts/build-catalog.mjs",
+    "check": "node scripts/build-catalog.mjs --check && node --test scripts/catalog.test.mjs"
+  }
+}

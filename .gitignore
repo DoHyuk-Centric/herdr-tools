@@ -1,2 +1,6 @@
 */mods/*/gpui-kit.d.ts
 */mods/*/jsconfig.json
+ci/node_modules/
+ci/.cache/
+ci/e2e/out/
+dist/

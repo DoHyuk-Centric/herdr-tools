@@ -10,7 +10,8 @@ Small add-ons for the [Herdr](https://herdr.dev) desktop app. Each tool is a sep
 |---|---|---|
 | [**Agents Scope**](agents-scope/) | The Agents list filtered to the space you're in, with a switch to all spaces, a bar for news from other spaces, and the task name first. | `Alt+A` |
 | [**Default Shell**](default-shell/) | Pick the shell new terminals start in, from a list of the shells your computer has. Herdr's settings have no option for it. | none (command palette) |
-| [**Tool List**](tool-list/) | One dialog listing the tools installed here, with a switch to turn each on or off, what it does and its shortcut. Opens dialog tools. | none (command palette) |
+| [**Session Notes**](session-notes/) | A private note for each terminal, opened from a small button on the terminal's header. It saves as you type and is there again when you come back. Kept as files on this computer only. | `Alt+N` |
+| [**Tool List**](tool-list/) | One dialog listing the tools installed here, with a switch to turn each on or off, what it does and its shortcut. Installs, updates and removes the tools of this repository. | none (command palette) |
 
 More tools are on the way. Each one gets its own row here and its own folder.
 
@@ -27,9 +28,27 @@ Pick a tool from the table and open its folder. Every tool folder is laid out th
   mods/<tool>/     the mod itself
 ```
 
-Each mod's `mod.json` carries a `tool` entry (name, one-line description, kind, and for a layout tool the mod it replaces), which is what Tool List reads.
+Each mod's `mod.json` carries a `tool` entry (name, one-line description, kind, and for a layout tool the mod it replaces), which is what Tool List reads. [`tools.json`](tools.json) at the root lists every tool and its files for Tool List's Get tools view; it is built from the tool folders.
 
-There are two ways to install one.
+There are three ways to install one.
+
+**From inside Herdr (easiest).** Install [Tool List](tool-list/) once, with one command. It is two small steps: make the folder, download four files.
+
+Windows (PowerShell):
+
+```powershell
+$d = "$HOME\.config\herdr-app\mods\tool-list"; New-Item -ItemType Directory -Force $d | Out-Null
+"main.js","catalog.js","installer.js","mod.json" | ForEach-Object { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$_" -OutFile "$d\$_" }
+```
+
+macOS and Linux:
+
+```sh
+d=~/.config/herdr-app/mods/tool-list; mkdir -p "$d"
+for f in main.js catalog.js installer.js mod.json; do curl -fsSL "https://raw.githubusercontent.com/DoHyuk-Centric/herdr-tools/main/tool-list/mods/tool-list/$f" -o "$d/$f"; done
+```
+
+Then open the command palette (`Ctrl+Shift+P`), run **Tools: list** and go to **Get tools**. Every tool in this repository is listed there with an **Install** button: it downloads the tool's files, adds its shortcut to `keys.json` (never over a key you already use) and, in a layout of your own, switches it on. The same view updates and removes tools.
 
 **Ask an agent in Herdr.** Give it the tool's folder and it copies the mod, merges the shortcuts and checks the result:
 

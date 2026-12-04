@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Pane header",
+  "cloned_from": {
+    "name": "pane",
+    "version": "0.1.20"
+  },
+  "tool": {
+    "name": "Session Notes Button",
+    "about": "A note button on every terminal's header, lit when the terminal has a note.",
+    "kind": "block",
+    "replaces": "pane"
+  }
+}
