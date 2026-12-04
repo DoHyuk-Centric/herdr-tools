@@ -53,6 +53,7 @@ One private note per terminal. A small note button among every terminal header's
 - A remote pane's id starts with `<machine>/`, which can't be in a file name.
 - `focused()` is null during `herdr-app check`, and `focused().pane` is null while a layout terminal block has the keyboard: draw the "No terminal" state. Don't set shared state during a check.
 - In the header, stop the button's click from reaching the header, or it also focuses the pane. Same for the delete button and its row in the list.
+- Opening the dialog from the header button covers the header without a hover-leave event: clear the header's hovered state in the click, or its hover buttons stay on screen after the dialog closes.
 - The header clone doesn't follow later changes to the shipped `pane` mod.
 
 ## Done when

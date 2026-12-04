@@ -87,6 +87,10 @@ export default class Pane extends View {
       .tooltip(noted ? "Session note: this terminal has one" : "Session note")
       .on_click((_e, cx) => {
         cx.stop_propagation();
+        // The dialog takes the pointer without the header hearing it leave:
+        // put the hover buttons away now, or they stay after the dialog closes.
+        this.hovered = false;
+        cx.notify();
         openNote(pane);
       })
       .child(svg(NOTE_ICON).size(14));
