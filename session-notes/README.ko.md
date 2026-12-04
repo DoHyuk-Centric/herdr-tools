@@ -23,7 +23,7 @@
 
 Herdr 데스크톱 앱이 필요합니다(앱 0.1.20 기준으로 만들었습니다). 앱 폴더는 `~/.config/herdr-app`입니다(Windows는 `C:\Users\<사용자>\.config\herdr-app`).
 
-**가장 쉬운 방법:** [Tool List](../tool-list/README.ko.md)가 설치되어 있다면 **Tools: list**를 열고 **Get tools**에서 **Install**을 누르면 됩니다. 아래 단계를 대신 해 줍니다. 다만 Herdr 0.1.19 이후에 복사한 레이아웃에서는 아직 버튼을 넣을 pane 머리줄을 찾지 못하므로, 그 경우 3번은 직접 해야 합니다. 전부 직접 하려면:
+**가장 쉬운 방법:** [Tool List](../tool-list/README.ko.md)가 설치되어 있다면 **Tools: list**를 열고 **Get tools**에서 **Install**을 누르면 됩니다. 아래 단계를 대신 해 줍니다. 직접 하려면:
 
 1. 이 폴더의 `mods/session-notes/`와 `mods/session-notes-pane/`을 `~/.config/herdr-app/mods/`에 복사합니다.
 2. [`keys.json`](keys.json)의 단축키를 `~/.config/herdr-app/keys.json`의 `"global"` 항목에 넣습니다.
