@@ -10,6 +10,7 @@ Small add-ons for the [Herdr](https://herdr.dev) desktop app. Each tool is a sep
 |---|---|---|
 | [**Agents Scope**](agents-scope/) | The Agents list filtered to the space you're in, with a switch to all spaces, a bar for news from other spaces, and the task name first. | `Alt+A` |
 | [**Default Shell**](default-shell/) | Pick the shell new terminals start in, from a list of the shells your computer has. Herdr's settings have no option for it. | none (command palette) |
+| [**Session Notes**](session-notes/) | A private note for each terminal, opened from a small button on the terminal's header. It saves as you type and is there again when you come back. Kept as files on this computer only. | `Alt+N` |
 | [**Tool List**](tool-list/) | One dialog listing the tools installed here, with a switch to turn each on or off, what it does and its shortcut. Opens dialog tools. | none (command palette) |
 
 More tools are on the way. Each one gets its own row here and its own folder.

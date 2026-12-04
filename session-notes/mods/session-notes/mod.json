@@ -1,0 +1,23 @@
+{
+  "place": "none",
+  "title": "Session note",
+  "overlay": {
+    "kind": "dialog",
+    "width": 620
+  },
+  "palette": [
+    {
+      "title": "Session note: open",
+      "command": "mod.open",
+      "args": {
+        "name": "session-notes"
+      },
+      "words": "notes memo terminal session private"
+    }
+  ],
+  "tool": {
+    "name": "Session Notes",
+    "about": "A private note for each terminal, kept on this computer only.",
+    "kind": "dialog"
+  }
+}
