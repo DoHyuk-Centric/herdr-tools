@@ -21,6 +21,8 @@ Herdr 앱의 Agents 목록을 지금 있는 Space의 에이전트로 좁혀 보�
 
 Herdr 데스크톱 앱이 필요합니다(`agents` mod 0.1.18 기준으로 만들었습니다). 앱 폴더는 `~/.config/herdr-app`입니다(Windows는 `C:\Users\<사용자>\.config\herdr-app`).
 
+**가장 쉬운 방법:** [Tool List](../tool-list/README.ko.md)가 설치되어 있다면 **Tools: list**를 열고 **Get tools**에서 **Install**을 누르면 됩니다. 아래 단계를 대신 해 줍니다. 직접 하려면:
+
 1. 이 폴더의 `mods/agents-scope/`를 `~/.config/herdr-app/mods/`에 복사합니다.
 2. main 레이아웃을 복사해 내 것을 만들고, 그 안의 Agents 블록이 이 mod를 가리키게 합니다.
 

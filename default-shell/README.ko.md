@@ -23,6 +23,8 @@ Herdr에서 새 터미널이 어떤 셸로 열릴지를, 내 컴퓨터에 설치
 
 Herdr 데스크톱 앱이 필요합니다(앱 0.1.18, herdr-core 0.1.22 기준으로 만들었습니다). 앱 폴더는 `~/.config/herdr-app`입니다(Windows는 `C:\Users\<사용자>\.config\herdr-app`).
 
+**가장 쉬운 방법:** [Tool List](../tool-list/README.ko.md)가 설치되어 있다면 **Tools: list**를 열고 **Get tools**에서 **Install**을 누르면 됩니다. 아래 단계를 대신 해 줍니다. 직접 하려면:
+
 1. 이 폴더의 `mods/default-shell/`을 `~/.config/herdr-app/mods/`에 복사합니다.
 2. 검사합니다: `herdr-app check ~/.config/herdr-app/mods/default-shell`
 

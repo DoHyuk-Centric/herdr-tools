@@ -23,6 +23,8 @@ Besides the button, `Alt+N` and the command palette (`Ctrl+Shift+P`, **Session n
 
 Requires the Herdr desktop app (built on app 0.1.20). The app folder is `~/.config/herdr-app` (on Windows `C:\Users\<you>\.config\herdr-app`).
 
+**Easiest:** with [Tool List](../tool-list/) installed, open **Tools: list**, go to **Get tools** and press **Install**. It does the steps below for you. To do them by hand:
+
 1. Copy this folder's `mods/session-notes/` and `mods/session-notes-pane/` into `~/.config/herdr-app/mods/`.
 2. Add the shortcut from [`keys.json`](keys.json) to the `"global"` section of `~/.config/herdr-app/keys.json`:
 
